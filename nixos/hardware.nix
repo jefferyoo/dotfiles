@@ -52,6 +52,9 @@
     enable = true;
   };
 
+  # RGB: udev rules, i2c-dev/i2c-piix4, and the OpenRGB SDK server
+  services.hardware.openrgb.enable = true;
+
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;

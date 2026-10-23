@@ -3,6 +3,7 @@
 {
   imports = [
     inputs.ragenix.homeManagerModules.default
+    inputs.nix-index-database.homeModules.nix-index
     ./home/firefox.nix
     ./home/shell.nix
     ./home/afs.nix
@@ -83,6 +84,8 @@
     # Gaming components
     gamemode
   ];
+
+  programs.nix-index-database.comma.enable = true;
 
   fonts.fontconfig.enable = true;
 

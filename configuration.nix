@@ -14,6 +14,8 @@
     ./nixos/gaming.nix
     ./nixos/users.nix
     ./nixos/packages.nix
+    ./nixos/printing.nix
+    ./nixos/macos-vm.nix
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -29,9 +31,6 @@
   #   keyMap = "us";
   #   useXkbConfig = true; # use xkb.options in tty.
   # };
-
-  # Enable CUPS to print documents.
-  # services.printing.enable = true;
 
   # Copy the NixOS configuration file and link it from the resulting system
   # (/run/current-system/configuration.nix). This is useful in case you
