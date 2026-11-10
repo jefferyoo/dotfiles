@@ -11,6 +11,8 @@
     ./home/neovim.nix
     ./home/theme.nix
     ./home/desktop.nix
+    ./home/capture.nix
+    ./home/clipboard.nix
     ./home/ssh.nix
   ];
 
