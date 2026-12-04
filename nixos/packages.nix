@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   programs.nh = {
@@ -24,6 +24,26 @@
     libva-utils
     desktop-file-utils
     steam-run
+
+    btdu
+    # `disk-usage`: btdu over the whole btrfs filesystem (both subvolumes, real
+    # compressed sizes). --physical samples the entire device, so never-allocated
+    # space shows up as <UNALLOCATED>. The top-level mount lives in a private mount
+    # namespace, so it disappears when btdu exits; nothing to unmount.
+    (writeShellApplication {
+      name = "disk-usage";
+      runtimeInputs = [ btdu util-linux coreutils ];
+      text = ''
+        if [ "$(id -u)" -ne 0 ]; then
+          exec run0 "$(realpath "$0")" "$@"
+        fi
+        if [ -z "''${DISK_USAGE_NS:-}" ]; then
+          DISK_USAGE_NS=1 exec unshare --mount --propagation private "$0" "$@"
+        fi
+        mount -o ro,subvolid=5 ${config.fileSystems."/".device} /mnt
+        exec btdu --physical "$@" /mnt
+      '';
+    })
   ];
 
   # Some programs need SUID wrappers, can be configured further or are

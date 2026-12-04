@@ -1,16 +1,14 @@
-{ pkgs, ... }:
+{ ... }:
 
 {
   # RAM and Swap
+  # Compressed swap in RAM (zstd, up to 50% of RAM); suspend-to-RAM is unaffected
+  zramSwap.enable = true;
   boot.kernel.sysctl = {
     "kernel.sysrq" = 1;
-    "vm.swappiness" = 10;
+    "vm.swappiness" = 180; # zram is far cheaper than dropping page cache; favor it
+    "vm.page-cluster" = 0; # no swap readahead; pointless for zram
     "vm.vfs_cache_pressure" = 50;
-  };
-  services.earlyoom = {
-    enable = true;
-    freeMemThreshold = 5;
-    freeSwapThreshold = 10;
   };
   systemd.oomd = {
     enable = true;
@@ -18,10 +16,19 @@
     enableUserSlices = true;
   };
 
+  # Storage: / and /home are subvolumes of one btrfs filesystem (options merge with
+  # hardware-configuration.nix). compress applies to newly written data only.
+  fileSystems."/".options = [ "compress=zstd" "noatime" ];
+  fileSystems."/home".options = [ "compress=zstd" "noatime" ];
+  services.btrfs.autoScrub.enable = true; # monthly; one scrub per device
+
   # CPU
   powerManagement = {
     enable = true;
-    cpuFreqGovernor = "performance";
+    # acpi-cpufreq fallback: BIOS A.20 reports zero CPPC frequencies, so amd_pstate
+    # fails to load. After a BIOS update with CPPC enabled, amd_pstate=active takes
+    # over and only offers performance/powersave; switch this to "powersave" then.
+    cpuFreqGovernor = "schedutil";
   };
 
   # Graphics
@@ -33,19 +40,6 @@
     opencl.enable = true;
     initrd.enable = true;
   };
-  systemd.tmpfiles.rules = 
-  let
-    rocmEnv = pkgs.symlinkJoin {
-      name = "rocm-combined";
-      paths = with pkgs.rocmPackages; [
-        rocblas
-        hipblas
-        clr
-      ];
-    };
-  in [
-    "L+    /opt/rocm   -    -    -     -    ${rocmEnv}"
-  ];
   services.lact = {
     enable = true;
   };
@@ -62,10 +56,5 @@
         Experimental = true;
       };
     };
-  };
-
-  systemd.sleep.settings.Sleep = {
-    AllowSuspend=true;
-    AllowHybridSleep=true;
   };
 }

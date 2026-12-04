@@ -19,6 +19,8 @@
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  # Hardlink identical files in the store; runs daily at 03:45 (catches up after downtime)
+  nix.optimise.automatic = true;
   nixpkgs.config.allowUnfree = true;
 
   # Set your time zone.

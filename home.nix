@@ -1,5 +1,23 @@
 { pkgs, inputs, ... }:
 
+let
+  # Discord dropped its legacy module updater, so nixpkgs' build fails at launch with
+  # "Cannot find module 'discord_desktop_core'". Same fix as NixOS/nixpkgs#596428
+  # (merged 2026-12-02): point build_info.json at the bundled modules. Drop this and
+  # use plain discord-canary once the locked nixpkgs includes that PR.
+  discord-canary = pkgs.discord-canary.override {
+    unwrappedDiscord = pkgs.discord-canary.unwrappedDiscord.overrideAttrs (old: {
+      nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.jq ];
+      postInstall = (old.postInstall or "") + ''
+        for app in $out/opt/*/; do
+          jq --arg root "''${app}modules" '. + { disableUpdater: true, localModulesRoot: $root }' \
+            "$app/resources/build_info.json" > build_info.json
+          install -m444 build_info.json "$app/resources/build_info.json"
+        done
+      '';
+    });
+  };
+in
 {
   imports = [
     inputs.nix-index-database.homeModules.nix-index
@@ -55,7 +73,6 @@
     keepassxc
     typst
     deluge
-    cloudflare-warp
     amberol
     omp
     abiword
@@ -68,9 +85,6 @@
     ryubing
     azahar
     openmw
-
-    # Gaming components
-    gamemode
   ];
 
   programs.nix-index-database.comma.enable = true;

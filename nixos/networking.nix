@@ -36,6 +36,25 @@
     joinNetworks = [ "3efa5cb78a624343" ];
   };
 
+  # WARP daemon idles until connected; `warp-toggle` flips the tunnel.
+  # First use: `warp-cli registration new`.
+  services.cloudflare-warp.enable = true;
+  environment.systemPackages = [
+    (pkgs.writeShellApplication {
+      name = "warp-toggle";
+      runtimeInputs = with pkgs; [ cloudflare-warp gnugrep libnotify ];
+      text = ''
+        if warp-cli status | grep -q 'Status update: Connected'; then
+          warp-cli disconnect >/dev/null
+          notify-send -a WARP "WARP disconnected"
+        else
+          warp-cli connect >/dev/null
+          notify-send -a WARP "WARP connecting"
+        fi
+      '';
+    })
+  ];
+
   systemd.services = {
     # Enable UDP GRO forwarding on boot
     tailscale-udp-gro = {
