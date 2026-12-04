@@ -19,7 +19,6 @@
       sudo = "run0";
       ls = "eza -la";
       cat = "bat --style=plain --paging=never";
-      cd = "z";
       claer = "clear";
     };
 
@@ -31,6 +30,7 @@
   programs.zoxide = {
     enable = true;
     enableZshIntegration = true;
+    options = [ "--cmd cd" ];
   };
 
   programs.atuin = {

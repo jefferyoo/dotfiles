@@ -29,16 +29,6 @@ Type=Application
   '';
 
   home.sessionVariables = {
-    GTK_USE_PORTAL = "1"; # legacy
     QT_QPA_PLATFORMTHEME = "xdgdesktopportal";
-
-    FLAKE="$HOME/dotfiles";
-
-    # XDG_DATA_DIRS = lib.concatStringsSep ":" [
-    #   "$HOME/.local/share/flatpak/exports/share"
-    #   "/var/lib/flatpak/exports/share"
-    #   "$HOME/.nix-profile/share"
-    #   "/run/current-system/sw/share"
-    # ];
   };
 }

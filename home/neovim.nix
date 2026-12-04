@@ -72,7 +72,7 @@ in
         p.rust
       	p.c
       	p.arduino
-      	p.matlab
+      	# p.matlab # inactive for now
       	p.nix
       	p.lua
       	p.luadoc

@@ -31,10 +31,6 @@
 
   environment.variables = {
     NIXOS_OZONE_WL = "1"; # Configure Electron / CEF apps to use Wayland
-
-    RADV_PERFTEST="gpl";
-    RADV_DEBUG="nongg";
-    LIBVA_DRIVER_NAME = "radeonsi";
   };
 
   systemd.services.display-manager = {

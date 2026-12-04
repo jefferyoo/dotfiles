@@ -4,7 +4,6 @@
   # RAM and Swap
   boot.kernel.sysctl = {
     "kernel.sysrq" = 1;
-    "vm.max_map_count" = 2147483642;
     "vm.swappiness" = 10;
     "vm.vfs_cache_pressure" = 50;
   };
@@ -20,7 +19,6 @@
   };
 
   # CPU
-  hardware.cpu.amd.updateMicrocode = true;
   powerManagement = {
     enable = true;
     cpuFreqGovernor = "performance";

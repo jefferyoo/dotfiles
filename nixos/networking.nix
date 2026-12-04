@@ -12,25 +12,10 @@
     settings.X11Forwarding = true;
   };
   # Open ports in the firewall.
+  # SSH, Sunshine, and Steam Remote Play ports come from their modules' openFirewall
   networking.firewall.allowedTCPPorts = [
-    22       # SSH
-    8100     # BlueMap (Mineraft)
+    8100     # BlueMap (Minecraft)
     25565    # Minecraft
-    27036    # Steam (in-home streaming / Remote Play)
-    27037    # Steam
-    47984    # Sunshine (Moonlight HTTPS)
-    47989    # Sunshine (Moonlight HTTP)
-    48010    # Sunshine (Moonlight RTSP)
-  ];
-
-  networking.firewall.allowedUDPPorts = [
-    27031    # Steam (Remote Play)
-    27036    # Steam (Remote Play)
-    47998    # Sunshine (Moonlight video)
-    47999    # Sunshine (Moonlight control)
-    48000    # Sunshine (Moonlight audio)
-    48002    # Sunshine (Moonlight mic)
-    48010    # Sunshine (Moonlight RTSP)
   ];
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;

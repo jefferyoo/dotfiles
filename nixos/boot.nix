@@ -14,7 +14,6 @@
     '')
   ];
 
-  boot.initrd.kernelModules = [ "amdgpu" ];
   boot.kernelModules = [
     "hid_sony"
     "uinput"

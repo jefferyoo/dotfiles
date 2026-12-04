@@ -24,9 +24,6 @@
     libva-utils
     desktop-file-utils
     steam-run
-
-    rage
-    ragenix
   ];
 
   # Some programs need SUID wrappers, can be configured further or are

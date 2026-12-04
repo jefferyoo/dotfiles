@@ -1,12 +1,10 @@
-{ pkgs, lib, inputs, ... }:
+{ pkgs, inputs, ... }:
 
 {
   imports = [
-    inputs.ragenix.homeManagerModules.default
     inputs.nix-index-database.homeModules.nix-index
     ./home/firefox.nix
     ./home/shell.nix
-    ./home/afs.nix
     ./home/git.nix
     ./home/neovim.nix
     ./home/theme.nix
@@ -14,17 +12,6 @@
     ./home/capture.nix
     ./home/clipboard.nix
     ./home/ssh.nix
-  ];
-
-  nixpkgs.config.allowUnfreePredicate = pkg : builtins.elem (lib.getName pkg) [
-    "discord-canary"
-    "discord-canary-unwrapped"
-    "steam"
-    "steam-unwrapped"
-    "cloudflare-warp"
-    "ltspice"
-    "7zz"
-    "uasm"
   ];
 
   home.packages = with pkgs; [
@@ -42,7 +29,6 @@
     hyprshot
     wl-clipboard
     cliphist
-    zoxide
     _7zz-rar
     mpv
     imv
@@ -59,7 +45,7 @@
     kicad
     ltspice
     gtkwave
-    octave
+    # octave # inactive for now
 
     # Apps
     discord-canary
