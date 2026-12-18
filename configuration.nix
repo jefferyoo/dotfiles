@@ -15,6 +15,7 @@
     ./nixos/users.nix
     ./nixos/packages.nix
     ./nixos/printing.nix
+    ./nixos/cliproxyapi.nix
     # ./nixos/macos-vm.nix # inactive for now; state kept in /var/lib/private/macos-vm
   ];
 

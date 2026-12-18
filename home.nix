@@ -30,6 +30,7 @@ in
     ./home/capture.nix
     ./home/clipboard.nix
     ./home/ssh.nix
+    ./home/autolith.nix
   ];
 
   home.packages = with pkgs; [
@@ -76,7 +77,6 @@ in
     amberol
     omp
     abiword
-    inputs.autolith.packages.${pkgs.stdenv.hostPlatform.system}.default
     
     # Gaming
     protonup-rs
