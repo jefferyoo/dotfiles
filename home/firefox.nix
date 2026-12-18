@@ -11,6 +11,18 @@
       };
     };
     policies = {
+      DisableTelemetry = true;
+      DisableFirefoxStudies = true;
+      HttpsOnlyMode = "enabled";
+      # DoH also lets Firefox use Encrypted Client Hello; TLS to Cloudflare is PQ hybrid
+      DNSOverHTTPS = {
+        Enabled = true;
+        ProviderURL = "https://mozilla.cloudflare-dns.com/dns-query";
+        Fallback = false;
+        # names that only exist in Tailscale MagicDNS or on the campus network
+        ExcludedDomains = [ "ts.net" "local.cmu.edu" ];
+        Locked = true;
+      };
       ExtensionSettings = {
         # "*".installation_mode = "blocked"; # blocks all addons except the ones specified below
       	# uBlock Origin:
