@@ -55,15 +55,47 @@ cmp.setup({
 -- LSP capabilities with completion
 local capabilities = require('cmp_nvim_lsp').default_capabilities()
 
--- Common on_attach function
+-- Common on_attach function (K is global, see below)
 local on_attach = function(client, bufnr)
   local opts = { buffer = bufnr, noremap = true, silent = true }
   vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
-  vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
   vim.keymap.set('n', '<leader>rn', vim.lsp.buf.rename, opts)
   vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, opts)
   vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
 end
+
+-- K: LSP hover when a server has something to show, otherwise 'keywordprg'
+-- (:Man by default, :help in Lua/Vim files, bash `help` in shell scripts)
+local function keyword_lookup()
+  local ok, err = pcall(vim.cmd, 'normal! K')
+  if not ok then
+    vim.notify((tostring(err):gsub('^Vim%(normal%):', '')), vim.log.levels.WARN)
+  end
+end
+
+local function has_content(contents)
+  for _, line in ipairs(vim.lsp.util.convert_input_to_markdown_lines(contents)) do
+    if line:find('%S') then return true end
+  end
+  return false
+end
+
+vim.keymap.set('n', 'K', function()
+  local buf = vim.api.nvim_get_current_buf()
+  if #vim.lsp.get_clients({ bufnr = buf, method = 'textDocument/hover' }) == 0 then
+    return keyword_lookup()
+  end
+  vim.lsp.buf_request_all(buf, 'textDocument/hover', function(client)
+    return vim.lsp.util.make_position_params(0, client.offset_encoding)
+  end, vim.schedule_wrap(function(results)
+    for _, res in pairs(results) do
+      if res.result and res.result.contents and has_content(res.result.contents) then
+        return vim.lsp.buf.hover()
+      end
+    end
+    keyword_lookup()
+  end))
+end, { desc = 'LSP hover, falling back to keywordprg' })
 
 -- Define LSP configurations
 local servers = {
@@ -77,12 +109,20 @@ local servers = {
   rust_analyzer = {},
   clangd = {},
   arduino_language_server = {
-    cmd = {
-      "arduino-language-server",
-      "-cli-config", "/path/to/arduino-cli.yaml",
-      "-fqbn", "arduino:avr:uno",
-      "-clangd", "${pkgs.clang-tools}/bin/clangd"
-    }
+    -- -cli-config is mandatory; create arduino-cli's default config on first use
+    cmd = function(dispatchers, config)
+      local cli_config = vim.fn.expand('~/.arduino15/arduino-cli.yaml')
+      if vim.fn.filereadable(cli_config) == 0 then
+        vim.system({ 'arduino-cli', 'config', 'init', '--dest-file', cli_config }):wait()
+      end
+      return vim.lsp.rpc.start({
+        'arduino-language-server',
+        '-cli', vim.fn.exepath('arduino-cli'),
+        '-cli-config', cli_config,
+        '-clangd', vim.fn.exepath('clangd'),
+        '-fqbn', 'arduino:avr:uno', -- sketch.yaml default_fqbn takes over when present
+      }, dispatchers, { cwd = config.root_dir })
+    end,
   },
   lua_ls = {
     settings = {
@@ -99,6 +139,7 @@ local servers = {
   yamlls = {},
   jsonls = {},
   tinymist = {},
+  nil_ls = {},
 }
 
 -- Setup all servers

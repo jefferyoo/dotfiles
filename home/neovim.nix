@@ -71,6 +71,8 @@ in
       	p.asm
         p.rust
       	p.c
+        p.cpp
+        p.bash
       	p.arduino
       	# p.matlab # inactive for now
       	p.nix
@@ -92,6 +94,9 @@ in
       rust-analyzer
       clang-tools
       arduino-language-server
+      arduino-cli
+      bash-language-server
+      shellcheck # bashls diagnostics
       nil
       lua-language-server
       jdt-language-server
@@ -104,4 +109,10 @@ in
 
     initLua = builtins.readFile ./neovim.lua;
   };
+
+  # K falls back to :Man when no language server has hover info
+  home.packages = with pkgs; [
+    man-pages       # Linux syscalls and libc (man 2, 3)
+    man-pages-posix # POSIX utilities and headers (man 1p, 3p)
+  ];
 }
