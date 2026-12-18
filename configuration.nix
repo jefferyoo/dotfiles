@@ -19,6 +19,9 @@
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  # Binary cache for autolith (otherwise SBCL + Lisp deps build from source)
+  nix.settings.extra-substituters = [ "https://symbolics.cachix.org" ];
+  nix.settings.extra-trusted-public-keys = [ "symbolics.cachix.org-1:Wdgpxequ4fzP4FAckIf4MqMG9OpNxWz6CttNwiGf4AI=" ];
   # Hardlink identical files in the store; runs daily at 03:45 (catches up after downtime)
   nix.optimise.automatic = true;
   nixpkgs.config.allowUnfree = true;

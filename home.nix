@@ -76,6 +76,7 @@ in
     amberol
     omp
     abiword
+    inputs.autolith.packages.${pkgs.stdenv.hostPlatform.system}.default
     
     # Gaming
     protonup-rs
