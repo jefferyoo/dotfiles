@@ -75,6 +75,7 @@ in
     typst
     deluge
     amberol
+    wayvnc
     omp
     abiword
     

@@ -13,7 +13,7 @@
   # };
   users.users.yoops = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "networkmanager" "video" "render" "input" "docker" ];
+    extraGroups = [ "wheel" "networkmanager" "video" "render" "input" "uinput" "docker" ];
   };
 
   users.defaultUserShell = pkgs.zsh;

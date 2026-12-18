@@ -5,6 +5,11 @@
     KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="054c", MODE="0660", GROUP="input"
   '';
 
+  # Controller permissions: DualShock/DualSense, Switch Pro, Joy-Cons, 8BitDo, etc.
+  services.udev.packages = [ pkgs.game-devices-udev-rules ];
+  # Virtual input devices (Steam Input, Sunshine); the uinput group grants access
+  hardware.uinput.enable = true;
+
   services.sunshine = {
     enable = true;
     autoStart = false;

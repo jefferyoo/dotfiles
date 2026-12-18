@@ -27,6 +27,7 @@ in
   xdg.userDirs = {
     enable = true;
     createDirectories = true;
+    setSessionVariables = false;
   };
 
   home.file.".local/share/wayland-sessions/hyprland-uwsm.desktop".text = lib.mkForce ''
